@@ -1,0 +1,224 @@
+-- Services
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local LocalPlayer = Players.LocalPlayer
+local Core_Replication = ReplicatedStorage:WaitForChild("Events"):WaitForChild("Core_Replication")
+
+-- Main ScreenGui
+local ScreenGui = Instance.new("ScreenGui", LocalPlayer:WaitForChild("PlayerGui"))
+ScreenGui.Name = "CMD_GUI"
+
+-- CMD Button
+local CMDButton = Instance.new("TextButton", ScreenGui)
+CMDButton.Size = UDim2.new(0, 100, 0, 40)
+CMDButton.Position = UDim2.new(0, 20, 0, 20)
+CMDButton.Text = "CMDs"
+CMDButton.BackgroundColor3 = Color3.fromRGB(50,50,200)
+CMDButton.TextColor3 = Color3.new(1,1,1)
+CMDButton.Font = Enum.Font.GothamBold
+CMDButton.TextScaled = true
+Instance.new("UICorner", CMDButton)
+
+-- CMD Frame
+local CMDFrame = Instance.new("Frame", ScreenGui)
+CMDFrame.Size = UDim2.new(0, 200, 0, 250)
+CMDFrame.Position = UDim2.new(0, 20, 0, 70)
+CMDFrame.BackgroundColor3 = Color3.fromRGB(30,30,30)
+CMDFrame.Visible = false
+CMDFrame.Active = true
+CMDFrame.Draggable = true
+Instance.new("UICorner", CMDFrame)
+
+-- Close CMD
+local CloseCMD = Instance.new("TextButton", CMDFrame)
+CloseCMD.Size = UDim2.new(0, 25, 0, 25)
+CloseCMD.Position = UDim2.new(1, -30, 0, 0)
+CloseCMD.Text = "X"
+CloseCMD.BackgroundColor3 = Color3.fromRGB(150,0,0)
+CloseCMD.TextColor3 = Color3.new(1,1,1)
+CloseCMD.Font = Enum.Font.GothamBold
+CloseCMD.TextScaled = true
+Instance.new("UICorner", CloseCMD)
+CloseCMD.MouseButton1Click:Connect(function()
+    CMDFrame.Visible = false
+end)
+
+CMDButton.MouseButton1Click:Connect(function()
+    CMDFrame.Visible = not CMDFrame.Visible
+end)
+
+-- Helper function to create player buttons GUI
+local function openPlayersGUI(action)
+    if ScreenGui:FindFirstChild("PlayersGUI") then
+        ScreenGui.PlayersGUI:Destroy()
+    end
+
+    local PlayersFrame = Instance.new("Frame", ScreenGui)
+    PlayersFrame.Name = "PlayersGUI"
+    PlayersFrame.Size = UDim2.new(0, 300, 0, 400)
+    PlayersFrame.Position = UDim2.new(0, 250, 0, 70)
+    PlayersFrame.BackgroundColor3 = Color3.fromRGB(50,50,50)
+    PlayersFrame.Active = true
+    PlayersFrame.Draggable = true
+    Instance.new("UICorner", PlayersFrame)
+
+    -- Scrolling Frame for players
+    local ScrollingFrame = Instance.new("ScrollingFrame", PlayersFrame)
+    ScrollingFrame.Size = UDim2.new(1, -10, 1, -50)
+    ScrollingFrame.Position = UDim2.new(0, 5, 0, 5)
+    ScrollingFrame.BackgroundTransparency = 1
+    ScrollingFrame.CanvasSize = UDim2.new(0,0,0,0)
+    ScrollingFrame.ScrollBarThickness = 6
+
+    -- UIListLayout for automatic layout
+    local listLayout = Instance.new("UIListLayout", ScrollingFrame)
+    listLayout.SortOrder = Enum.SortOrder.LayoutOrder
+    listLayout.Padding = UDim.new(0,5)
+
+    -- Close players GUI
+    local ClosePlayers = Instance.new("TextButton", PlayersFrame)
+    ClosePlayers.Size = UDim2.new(0, 25, 0, 25)
+    ClosePlayers.Position = UDim2.new(1, -25, 0, 0)
+    ClosePlayers.Text = "X"
+    ClosePlayers.BackgroundColor3 = Color3.fromRGB(150,0,0)
+    ClosePlayers.TextColor3 = Color3.new(1,1,1)
+    ClosePlayers.Font = Enum.Font.GothamBold
+    ClosePlayers.TextScaled = true
+    Instance.new("UICorner", ClosePlayers)
+    ClosePlayers.MouseButton1Click:Connect(function()
+        PlayersFrame:Destroy()
+    end)
+
+    -- All/One Player toggle
+    local ToggleButton = Instance.new("TextButton", PlayersFrame)
+    ToggleButton.Size = UDim2.new(0, 100, 0, 30)
+    ToggleButton.Position = UDim2.new(0, 10, 1, -40)
+    ToggleButton.Text = "One Player"
+    ToggleButton.BackgroundColor3 = Color3.fromRGB(200,50,50)
+    ToggleButton.TextColor3 = Color3.new(1,1,1)
+    ToggleButton.Font = Enum.Font.GothamBold
+    ToggleButton.TextScaled = true
+    Instance.new("UICorner", ToggleButton)
+
+    local allActive = false
+    ToggleButton.MouseButton1Click:Connect(function()
+        allActive = not allActive
+        if allActive then
+            ToggleButton.Text = "All Players"
+            ToggleButton.BackgroundColor3 = Color3.fromRGB(50,200,50)
+        else
+            ToggleButton.Text = "One Player"
+            ToggleButton.BackgroundColor3 = Color3.fromRGB(200,50,50)
+        end
+    end)
+
+    -- Function to create player button
+    local function createPlayerButton(player)
+        local pBtn = Instance.new("TextButton", ScrollingFrame)
+        pBtn.Size = UDim2.new(1, 0, 0, 40)
+        pBtn.TextColor3 = Color3.new(1,1,1)
+        pBtn.Font = Enum.Font.GothamBold
+        pBtn.TextScaled = true
+        pBtn.BackgroundColor3 = Color3.fromRGB(80,80,80)
+        Instance.new("UICorner", pBtn)
+
+        -- Display name with profile image
+        local profileImg = Instance.new("ImageLabel", pBtn)
+        profileImg.Size = UDim2.new(0,30,0,30)
+        profileImg.Position = UDim2.new(0,5,0,5)
+        profileImg.Image = "rbxthumb://type=AvatarHeadShot&id="..player.UserId.."&w=150&h=150"
+        profileImg.BackgroundTransparency = 1
+
+        pBtn.Text = "   "..player.Name
+
+        pBtn.MouseButton1Click:Connect(function()
+            local targetPlayers
+            if allActive then
+                targetPlayers = {}
+                for _, p in pairs(Players:GetPlayers()) do
+                    if p ~= LocalPlayer then
+                        table.insert(targetPlayers,p)
+                    end
+                end
+            else
+                targetPlayers = {player}
+            end
+
+            for _, p in pairs(targetPlayers) do
+                if p.Character then
+                    local char = p.Character
+                    if action == "Bald" then
+                        for _, child in pairs(char:GetChildren()) do
+                            if child:IsA("Accessory") then
+                                Core_Replication:FireServer("Tools", "Remove", child)
+                            end
+                        end
+                    elseif action == "Kill" then
+                        for _, part in pairs(char:GetChildren()) do
+                            if part:IsA("BasePart") then
+                                Core_Replication:FireServer("Tools", "Remove", part)
+                            end
+                        end
+                    elseif action == "Box" then
+                        for _, partName in pairs({"LeftHand","RightHand","LeftFoot","RightFoot"}) do
+                            local part = char:FindFirstChild(partName)
+                            if part then
+                                Core_Replication:FireServer("Tools", "Remove", part)
+                            end
+                        end
+                    elseif action == "Unclothes" then
+                        for _, item in pairs(char:GetChildren()) do
+                            if item:IsA("Shirt") or item:IsA("Pants") then
+                                Core_Replication:FireServer("Tools", "Remove", item)
+                            end
+                        end
+                    end
+                end
+            end
+        end)
+    end
+
+    -- Add all players initially
+    for _, player in pairs(Players:GetPlayers()) do
+        if player ~= LocalPlayer then
+            createPlayerButton(player)
+        end
+    end
+
+    -- Update GUI when players join or leave
+    Players.PlayerAdded:Connect(function(player)
+        if player ~= LocalPlayer then
+            createPlayerButton(player)
+        end
+    end)
+    Players.PlayerRemoving:Connect(function(player)
+        for _, btn in pairs(ScrollingFrame:GetChildren()) do
+            if btn:IsA("TextButton") and btn.Text:find(player.Name) then
+                btn:Destroy()
+            end
+        end
+    end)
+
+    -- Update canvas size dynamically
+    listLayout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
+        ScrollingFrame.CanvasSize = UDim2.new(0,0,0,listLayout.AbsoluteContentSize.Y)
+    end)
+end
+
+-- Command buttons
+local actions = {"Bald","Kill","Box","Unclothes"}
+for i, act in pairs(actions) do
+    local btn = Instance.new("TextButton", CMDFrame)
+    btn.Size = UDim2.new(1, -20, 0, 40)
+    btn.Position = UDim2.new(0, 10, 0, 10 + (i-1)*50)
+    btn.Text = act.." Player"
+    btn.BackgroundColor3 = Color3.fromRGB(50,100,200)
+    btn.TextColor3 = Color3.new(1,1,1)
+    btn.Font = Enum.Font.GothamBold
+    btn.TextScaled = true
+    Instance.new("UICorner", btn)
+
+    btn.MouseButton1Click:Connect(function()
+        openPlayersGUI(act)
+    end)
+end
